@@ -1,29 +1,92 @@
-name: Publish Shiju
+name: Organize Time Radiation
 on:
   push:
     branches: [main]
-  workflow_dispatch:
+    paths: ['.github/workflows/pages.yml']
 permissions:
-  contents: read
-  pages: write
-  id-token: write
-concurrency:
-  group: pages
-  cancel-in-progress: false
+  contents: write
 jobs:
-  publish:
+  organize:
+    if: github.repository == 'bobooowang/shiju' && github.actor == 'bobooowang'
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deploy.outputs.page_url }}
     steps:
       - uses: actions/checkout@v6
         with:
-          persist-credentials: false
-      - uses: actions/configure-pages@v5
-      - run: python3 build.py
-      - uses: actions/upload-pages-artifact@v4
-        with:
-          path: _site
-      - id: deploy
-        uses: actions/deploy-pages@v4
+          fetch-depth: 2
+      - name: Organize and verify the v27 site
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD^)" = d59209db18a82f1e0aedad16d18a44ac693b2fc0
+          python3 - <<'PY'
+          from pathlib import Path
+          import json
+          import shutil
+
+          manifest = json.loads(Path('manifest.json').read_text(encoding='utf-8'))
+          assert len(manifest['files']) == 27 and len(manifest['assets']) == 10
+          for name, target in manifest['files'].items():
+              if name == 'README.md':
+                  continue
+              dest = Path(target) if target.startswith('data/') else Path('src') / target
+              dest.parent.mkdir(parents=True, exist_ok=True)
+              Path(name).rename(dest)
+          Path('assets').mkdir()
+          for name in manifest['assets']:
+              Path(name).rename(Path('assets') / name)
+          Path('manifest.json').rename('assets/checksums.json')
+          Path('assets/checksums.json').write_text(json.dumps(manifest['assets'], indent=2)+'\n',encoding='utf-8')
+          Path('scripts').mkdir()
+          path = Path('build.py')
+          code = path.read_text()
+          code = code[:code.index('root = ')] + """root = Path(__file__).resolve().parents[1]
+          site = root / '_site'
+          assets = root / 'assets'
+          checksums = json.loads((assets / 'checksums.json').read_text(encoding='utf-8'))
+
+          shutil.copytree(root / 'src', site, dirs_exist_ok=True)
+          shutil.copytree(root / 'data', site / 'data', dirs_exist_ok=True)
+
+          """ + code[code.index('def destination'):code.index('for name, path in manifest')] + """for name, expected in checksums.items():
+              archive = assets / name
+          """ + code[code.index('    if hashlib.sha256'):]
+          path.rename('scripts/build.py')
+          Path('scripts/build.py').write_text(code)
+          p = Path('src/index.html')
+          p.write_text(p.read_text().replace('</title>', ' | Time Radiation</title><meta name="application-name" content="Time Radiation">'))
+          for js in (Path('src') / 'earth').glob('*.js'):
+              s = js.read_text()
+              s = s.replace('Shiju', 'TimeRadiation').replace('shijuType','timeRadiationType')
+              s = s.replace("const load = k => {try{return JSON.parse(localStorage.getItem(k));", "const load = k => {try{return JSON.parse(localStorage.getItem(k) ?? localStorage.getItem(k.replace('time_radiation_', 'shiju_')));")
+              js.write_text(s.replace('shiju_tianjin_v27_', 'time_radiation_tianjin_v27_'))
+          doc = Path('README.md')
+          s = doc.read_text().replace('# 时距 · 天津', '# Time Radiation · 时距 · 天津').replace('github.io/shiju/','github.io/Time-Radiation/')
+          s = s[:s.index('本地预览')] + """在仓库根目录执行以下命令，随后打开[本地地图](http://127.0.0.1:8080/)。需要 Python 3.9 或更高版本。
+
+          ```bash
+          python scripts/build.py
+          python -m http.server 8080 --bind 127.0.0.1 --directory _site
+          ```
+
+          ## 项目结构
+
+          | 目录 | 内容 |
+          | --- | --- |
+          | [src](src/) | 页面入口、地图界面、通勤计算引擎和第三方许可 |
+          | [data](data/) | 小区、公交、地铁、区县边界和价格统计 |
+          | [assets](assets/) | 底图瓦片、路网、价格网格等资源分卷及校验值 |
+          | [scripts](scripts/) | 校验资源并生成静态站点 `_site/` |
+          | [.github/workflows](.github/workflows/) | 主分支更新后自动发布到 GitHub Pages |
+
+          """ + s[s.index('## 方法和数据'):]
+          doc.write_text(s.replace('(leaflet-LICENSE.txt)','(src/vendor/leaflet/LICENSE)').replace('(polygon-clipping-LICENSE.md)','(src/vendor/polygon-clipping-LICENSE.md)').replace('本仓库的 engine 路网与 data','构建后的 `_site/engine` 路网与 `_site/data`'))
+          Path('.gitignore').write_text('/_site/\n__pycache__/\n')
+          PY
+          python3 scripts/build.py
+          for file in src/earth/*.js; do node --check "$file"; done
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A -- . ':!_site'
+          git diff --cached --stat
+          git commit -m "Organize Time Radiation source, map data and assets"
+          git push origin HEAD:main
