@@ -1,0 +1,333 @@
+{
+  "version": "20261225-v27",
+  "tokens": {
+    "surface": "#FFFFFF",
+    "surface-subtle": "#F5F6F4",
+    "ink": "#26343B",
+    "ink-secondary": "#626F75",
+    "border": "#DEE3E1",
+    "control-border": "#828D92",
+    "accent": "#3E6278",
+    "accent-hover": "#345469",
+    "accent-soft": "#EAF0F3",
+    "member-a": "#3E6278",
+    "member-b": "#756176",
+    "member-c": "#465052",
+    "common": "#465052",
+    "error": "#A33D39"
+  },
+  "members": [
+    "#3E6278",
+    "#756176",
+    "#465052"
+  ],
+  "heat": {
+    "stops": [
+      "#F6EBDC",
+      "#E8C6A7",
+      "#D99875",
+      "#BD6A56",
+      "#8D3F43"
+    ],
+    "positions": [
+      0,
+      0.25,
+      0.5,
+      0.75,
+      1
+    ],
+    "opacity": 0.55,
+    "minOpacity": 0.35,
+    "maxOpacity": 0.65,
+    "assetDir": "earth/assets/ui-v8",
+    "metrics": {
+      "price": {
+        "method": "balanced-city-core-quantile",
+        "values": [
+          2470.0,
+          4524.716738197425,
+          5550.10260131088,
+          6426.772948074906,
+          7123.091101432201,
+          7675.225425401414,
+          8361.096658385835,
+          9096.784820407192,
+          9791.716897172619,
+          10462.948525044965,
+          11039.901331665766,
+          11664.807073316379,
+          12294.657678179423,
+          13033.050349977302,
+          13808.585978309742,
+          14870.183975287759,
+          16470.025570120648,
+          18738.589650061633,
+          22012.91253946923,
+          26832.151215852522,
+          69340.0
+        ],
+        "positions": [
+          0.0,
+          0.05,
+          0.1,
+          0.15000000000000002,
+          0.2,
+          0.25,
+          0.30000000000000004,
+          0.35000000000000003,
+          0.4,
+          0.45,
+          0.5,
+          0.55,
+          0.6000000000000001,
+          0.65,
+          0.7000000000000001,
+          0.75,
+          0.8,
+          0.8500000000000001,
+          0.9,
+          0.9500000000000001,
+          1.0
+        ],
+        "stops": [
+          "#FFF9ED",
+          "#F2D19B",
+          "#DE954D",
+          "#B45924",
+          "#61250F"
+        ],
+        "cityWeight": 0.5,
+        "coreWeight": 0.5,
+        "coreBounds": [
+          [
+            39.02,
+            117.08
+          ],
+          [
+            39.23,
+            117.34
+          ]
+        ]
+      },
+      "rent": {
+        "method": "balanced-city-core-quantile",
+        "values": [
+          7.14,
+          11.438213740458014,
+          12.833143977414695,
+          14.307820962941857,
+          15.473466580085802,
+          17.170702674018493,
+          18.530475933545933,
+          20.22473007047324,
+          21.965575650515373,
+          23.50108243165193,
+          24.778494194548234,
+          25.872216277173763,
+          26.886546241599593,
+          28.129655258880994,
+          29.468127059795776,
+          30.98235255639339,
+          32.90254907427724,
+          35.76496865298259,
+          39.72836367247582,
+          44.449269450098676,
+          71.43
+        ],
+        "positions": [
+          0.0,
+          0.05,
+          0.1,
+          0.15000000000000002,
+          0.2,
+          0.25,
+          0.30000000000000004,
+          0.35000000000000003,
+          0.4,
+          0.45,
+          0.5,
+          0.55,
+          0.6000000000000001,
+          0.65,
+          0.7000000000000001,
+          0.75,
+          0.8,
+          0.8500000000000001,
+          0.9,
+          0.9500000000000001,
+          1.0
+        ],
+        "stops": [
+          "#FFF9ED",
+          "#F2D19B",
+          "#DE954D",
+          "#B45924",
+          "#61250F"
+        ],
+        "cityWeight": 0.5,
+        "coreWeight": 0.5,
+        "coreBounds": [
+          [
+            39.02,
+            117.08
+          ],
+          [
+            39.23,
+            117.34
+          ]
+        ]
+      }
+    }
+  },
+  "lines": {
+    "ordinary": {
+      "weight": 0.7,
+      "opacity": 0.48
+    },
+    "major": {
+      "weight": 1.25,
+      "opacity": 0.82
+    },
+    "limit": {
+      "weight": 1.4,
+      "opacity": 0.95
+    },
+    "common": {
+      "weight": 1.2,
+      "opacity": 0.9
+    },
+    "dim": 0.25
+  },
+  "aux": {
+    "color": "#6F7D82",
+    "weight": 0.9,
+    "opacity": 0.45,
+    "stationRadius": 4.5,
+    "stationZoom": 8,
+    "stationLabelZoom": 14,
+    "communityZoom": 14,
+    "stationWeight": 1.1
+  },
+  "labels": {
+    "desktopBudget": 26,
+    "distance": 76,
+    "minLengthPx": 105,
+    "fontSize": 11,
+    "fontWeight": 500,
+    "gapPadding": 4,
+    "pathDistance": 190,
+    "maxPerPath": 3
+  },
+  "time": {
+    "min": 10,
+    "max": 120,
+    "step": 5
+  },
+  "tiles": {
+    "url": "earth/tiles-original/{z}/{x}/{y}.png",
+    "city": [
+      [
+        38.55,
+        116.7
+      ],
+      [
+        40.26,
+        118.07
+      ]
+    ],
+    "core": [
+      [
+        38.7,
+        116.85
+      ],
+      [
+        39.5,
+        117.95
+      ]
+    ]
+  },
+  "metro": {
+    "tiers": [
+      {
+        "maxZoom": 10,
+        "weight": 1.8,
+        "opacity": 0.54
+      },
+      {
+        "maxZoom": 12,
+        "weight": 2.2,
+        "opacity": 0.56
+      },
+      {
+        "maxZoom": 14,
+        "weight": 2.8,
+        "opacity": 0.58
+      },
+      {
+        "maxZoom": 16,
+        "weight": 3.2,
+        "opacity": 0.6
+      },
+      {
+        "maxZoom": 18,
+        "weight": 3.4,
+        "opacity": 0.62
+      }
+    ],
+    "selectedWeightBonus": 0.1,
+    "selectedOpacity": 0.8,
+    "colorOverrides": {},
+    "colorSource": "muted graphite family, display only",
+    "ordinaryRadius": 2.4,
+    "ordinaryWeight": 0.3,
+    "transferRadius": 3.5,
+    "transferWeight": 1.2,
+    "badgePathDistance": 440,
+    "color": "#6C7A80",
+    "importantStations": [
+      "天津",
+      "西",
+      "文化中心",
+      "营口道",
+      "西南角",
+      "下瓦房"
+    ],
+    "badgeHeight": 18
+  },
+  "commonFill": {
+    "preset": "heat-white",
+    "fillColor": "#FFFFFF",
+    "fillOpacity": 0.30,
+    "outlineColor": "#3E6278",
+    "outlineWeight": 1.6,
+    "outlineOpacity": 0.95,
+    "outlineDashArray": "6 4"
+  },
+  "commonPairs": {
+    "AB": {"weight": 2, "dashArray": null},
+    "AC": {"weight": 2, "dashArray": "5 3"}
+  },
+  "reading": {
+    "updateInterval": 70
+  },
+  "heatContrast": {
+    "contourColor": "#FFFFFF",
+    "ordinaryOpacity": 1,
+    "majorOpacity": 1,
+    "limitOpacity": 1,
+    "contourColors": [
+      "#FFFFFF",
+      "#D1D1D1",
+      "#AAAAAA"
+    ]
+  },
+  "contourPalette": {
+    "space": "CIELAB L* (neutral sRGB, D65 white)",
+    "targetLightness": [
+      100.0,
+      83.84,
+      69.61
+    ],
+    "note": "User feedback: further darken B slightly and adjust C correspondingly. Adjacent L* intervals about 16.16 and 14.23; full opacity."
+  }
+}

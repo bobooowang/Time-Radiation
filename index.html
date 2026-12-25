@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>时距 · 天津</title><link rel="icon" href="data:,"><link rel="stylesheet" href="vendor/leaflet/leaflet.css"><link rel="stylesheet" href="earth/ui-v1.css?v=20261225-v27"></head>
+<body><main id="app">
+<section id="map-stage" aria-label="天津通勤与区域价格地图"><div id="map"></div>
+  <div id="pickbar" class="floating" hidden><span id="pickmsg"></span><button id="pick-cancel">取消</button></div>
+  <aside id="legend" class="floating" aria-label="价格图例"><div class="legend-top"><strong id="legend-title">整租租金</strong><span id="legend-unit">元/㎡·月</span></div><div id="legend-ramp"></div><div id="legend-ticks"></div></aside>
+  <div id="desktop-probe"></div>
+</section>
+<aside id="sidebar" aria-label="地图操作面板"><div id="panel-scroll">
+  <header><div class="brand">时距 <span>天津</span></div><button class="text small" id="about-open">数据与方法</button></header>
+  <p class="intro">结合通勤与租金，先选住哪一片</p>
+  <section class="step-card destinations fold-card" aria-labelledby="dest-heading">
+    <label class="small switch-row"><input id="dest-visible" type="checkbox" checked><span>显示通勤</span></label>
+    <details id="dest-options" open>
+      <summary class="fold-title"><h2 id="dest-heading"><span class="step-number">01</span>通勤目的地</h2></summary>
+      <div class="settings-content">
+        <div class="search"><label class="sr-only" for="q">搜索公司、学校、地铁站或小区</label><input id="q" type="search" placeholder="搜索公司、学校、地铁站或小区" autocomplete="off"><div id="search-results" hidden></div></div>
+        <div id="members" aria-live="polite"><p class="muted">正在加载地图数据…</p></div>
+        <div class="dest-actions"><button class="text" id="add-member" disabled>＋ 添加第二个目的地</button></div>
+        <div class="common-block"><label class="switch-row"><input type="checkbox" id="common" aria-describedby="common-help" disabled><i class="common-key" aria-hidden="true"></i><span>共同可达范围</span></label><p class="sr-only" id="common-help">至少为两位成员设置目的地后可用</p><p class="sr-only" id="common-status" aria-live="polite"></p></div>
+      </div>
+    </details>
+  </section>
+  <section class="step-card prices fold-card" aria-labelledby="price-heading">
+    <label class="small switch-row"><input type="checkbox" id="heat-visible" checked><span>显示热力</span></label>
+    <details id="price-options" open>
+      <summary class="fold-title"><h2 id="price-heading"><span class="step-number">02</span>区域价格</h2></summary>
+      <div class="settings-content"><div id="metrics" role="group" aria-label="区域价格指标"><button data-metric="rent" aria-pressed="true">整租租金</button><button data-metric="price" aria-pressed="false">二手房价</button><button data-metric="yield" aria-pressed="false">租金回报率</button></div><div class="opacity-row"><label for="opacity">价格热力强度</label><output id="opacity-value">55%</output></div><input id="opacity" aria-label="价格热力强度" type="range" min="35" max="65" value="55"></div>
+    </details>
+  </section>
+  <section class="step-card facility-card fold-card" aria-labelledby="facilities-heading">
+    <label class="small switch-row"><input id="facilities-visible" type="checkbox" checked><span>显示图层</span></label>
+    <details id="facilities" open>
+      <summary class="fold-title"><h2 id="facilities-heading"><span class="step-number">03</span>交通与生活配套</h2></summary>
+      <div class="settings-content"><div class="layer-options"><label><input data-layer="metro" type="checkbox" checked>地铁</label><label><input data-layer="bus" type="checkbox">公交</label><label><input data-layer="公服" type="checkbox">公服</label><label><input data-layer="商业" type="checkbox">商业</label><label><input data-layer="教育" type="checkbox">学校</label><label><input data-layer="公园" type="checkbox">公园</label><label><input data-layer="communities" type="checkbox">小区点</label></div><p id="layer-error" class="error" aria-live="polite"></p></div>
+    </details>
+  </section>
+  <section class="step-card district-card fold-card" aria-labelledby="district-overview-heading">
+    <label class="small switch-row"><input data-layer="districts" type="checkbox"><span>显示范围</span></label>
+    <details id="district-overview">
+      <summary class="fold-title"><h2 id="district-overview-heading"><span class="step-number">04</span>区县概况</h2></summary>
+      <div class="settings-content"><p class="hint" id="district-unit"></p><table><thead><tr><th>区县</th><th id="district-metric">整租租金</th></tr></thead><tbody id="district-rows"></tbody></table><p class="hint">挂牌房源统计；点击区县名称定位。</p><p id="district-error" class="error" aria-live="polite"></p></div>
+    </details>
+  </section>
+  <footer>先选区域，再挑房源。</footer>
+</div></aside></main>
+<dialog id="about"><div class="dialog-head"><h2>数据与方法</h2><button id="about-close">关闭</button></div><div id="about-body"></div></dialog>
+<script src="vendor/leaflet/leaflet.js"></script><script src="earth/metro-display.js?v=20261225-v27"></script><script src="earth/transit-renderer.js?v=20261225-v27"></script><script src="earth/map-reading.js?v=20261225-v27"></script><script src="earth/contour-gaps.js?v=20261225-v27"></script><script src="engine/client.js"></script><script src="earth/ui-v1.js?v=20261225-v27"></script></body></html>
