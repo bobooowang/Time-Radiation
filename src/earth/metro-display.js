@@ -1,4 +1,4 @@
-(function(root,factory){const api=factory();if(typeof module==='object'&&module.exports)module.exports=api;else root.ShijuMetroDisplay=api;})(typeof window!=='undefined'?window:this,function(){
+(function(root,factory){const api=factory();if(typeof module==='object'&&module.exports)module.exports=api;else root.TimeRadiationMetroDisplay=api;})(typeof window!=='undefined'?window:this,function(){
   'use strict';
   function normalizeRefs(values,valid){const allowed=new Set(valid.map(String));return [...new Set((values||[]).map(String).map(s=>s.trim()).filter(s=>allowed.has(s)))].sort();}
   function stationKind(refs){return refs.length>1?'transfer':'ordinary';}

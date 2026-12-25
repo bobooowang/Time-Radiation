@@ -6,7 +6,7 @@
   const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   document.body.dataset.isoRequests='0';document.body.dataset.commonRequests='0';
   const json = async u => {const r=await fetch(u); if(!r.ok) throw Error('请求失败 '+r.status); const x=await r.json(); if(x.error) throw Error(x.error); return x;};
-  const load = k => {try{return JSON.parse(localStorage.getItem(k));}catch{return null;}};
+  const load = k => {try{return JSON.parse(localStorage.getItem(k) ?? localStorage.getItem(k.replace('time_radiation_', 'shiju_')));}catch{return null;}};
   const save = (k,v) => {try{localStorage.setItem(k,JSON.stringify(v));}catch{}};
   const mobile = () => false; // Desktop-only; no bottom sheet.
   const debounce = (f,ms) => {let t;return (...a)=>{clearTimeout(t);t=setTimeout(()=>f(...a),ms);};};
@@ -17,14 +17,14 @@
   commonBlock.style.setProperty('--common-outline',C.commonFill.outlineColor);
   commonBlock.style.setProperty('--common-fill',C.commonFill.fillColor);
   C.heat.stops.forEach((v,i)=>document.documentElement.style.setProperty('--sj-heat-'+i*25,v));
-  const prefs=load('shiju_tianjin_v27_preferences')||{};
+  const prefs=load('time_radiation_tianjin_v27_preferences')||{};
   const facilityKeys=['metro','bus','公服','商业','教育','公园','communities'];
   // New default applies only if there is no saved preference.
-  const M=window.ShijuMetroDisplay;const G=window.ShijuContourGaps; const measure=document.createElement('canvas').getContext('2d');measure.font='500 '+C.labels.fontSize+'px '+getComputedStyle(document.body).fontFamily;
+  const M=window.TimeRadiationMetroDisplay;const G=window.TimeRadiationContourGaps; const measure=document.createElement('canvas').getContext('2d');measure.font='500 '+C.labels.fontSize+'px '+getComputedStyle(document.body).fontFamily;
   const S={dests:[],modes:[],meta:null,bins:{},metric:['rent','price','yield'].includes(prefs.metric)?prefs.metric:'rent',heatVisible:prefs.heatVisible!==false,opacity:Math.max(C.heat.minOpacity,Math.min(C.heat.maxOpacity,prefs.opacity??C.heat.opacity)),common:false,commonToken:0,picking:null,probe:null,locked:false,showDests:true,pois:[],coms:[],stations:[],places:[],layers:{},enabled:new Set(),selectedAux:null,facilitiesVisible:prefs.facilitiesVisible!==false,facilityChoices:new Set(Array.isArray(prefs.facilityLayers)?prefs.facilityLayers.filter(k=>facilityKeys.includes(k)):['metro']),loadingLayers:{}};
   const titles={rent:'整租租金',price:'二手房价',yield:'租金回报率'};
-  const persist=()=>save('shiju_tianjin_v27_destinations',S.dests.map(({id,slot,name,place,lat,lng,mode,limit,visible})=>({id,slot,name,place,lat,lng,mode,limit,visible})));
-  const persistPrefs=()=>save('shiju_tianjin_v27_preferences',{metric:S.metric,heatVisible:S.heatVisible,opacity:S.opacity,facilitiesVisible:S.facilitiesVisible,facilityLayers:[...S.facilityChoices]});
+  const persist=()=>save('time_radiation_tianjin_v27_destinations',S.dests.map(({id,slot,name,place,lat,lng,mode,limit,visible})=>({id,slot,name,place,lat,lng,mode,limit,visible})));
+  const persistPrefs=()=>save('time_radiation_tianjin_v27_preferences',{metric:S.metric,heatVisible:S.heatVisible,opacity:S.opacity,facilitiesVisible:S.facilitiesVisible,facilityLayers:[...S.facilityChoices]});
   const memberColor=d=>C.members[d.slot];
   const contourColor=d=>S.heatVisible?C.heatContrast.contourColors[d.slot]:memberColor(d);
   const contourOpacity=(d,t)=>{const kind=lineKind(d,t);return S.heatVisible?C.heatContrast[kind+'Opacity']:C.lines[kind].opacity;};
@@ -33,7 +33,7 @@
   L.control.zoom({position:'topright'}).addTo(map); L.control.scale({imperial:false,position:'bottomleft'}).addTo(map);map.attributionControl.setPrefix(false);
   [['heat',350],['aux',380],['contour',420],['common',400],['metroStations',405],['metroBadges',440],['stationNames',455],['labels',460],['pins',470]].forEach(([p,z])=>{map.createPane(p).style.zIndex=z;});
   ['heat','labels','stationNames'].forEach(p=>map.getPane(p).style.pointerEvents='none');
-  const renderers={};['aux'].forEach(p=>renderers[p]=L.canvas({pane:p,padding:.35}));renderers.common=L.svg({pane:'common',padding:.35});renderers.contour=L.svg({pane:'contour',padding:.35});const lineRenderer=L.svg({pane:'aux',padding:.35});const Transit=window.ShijuTransitRenderer.create(L);const metroRenderer=new Transit.Renderer({pane:'aux',padding:.35});
+  const renderers={};['aux'].forEach(p=>renderers[p]=L.canvas({pane:p,padding:.35}));renderers.common=L.svg({pane:'common',padding:.35});renderers.contour=L.svg({pane:'contour',padding:.35});const lineRenderer=L.svg({pane:'aux',padding:.35});const Transit=window.TimeRadiationTransitRenderer.create(L);const metroRenderer=new Transit.Renderer({pane:'aux',padding:.35});
   // Same tile URLs, bounds, zooms and default opacity as the retained original-color page.
   L.tileLayer(C.tiles.url,{minZoom:8,maxZoom:18,maxNativeZoom:14,bounds:L.latLngBounds(C.tiles.city),attribution:'底图 © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap</a> 贡献者 · 本地自绘'}).addTo(map);
   L.tileLayer(C.tiles.url,{minZoom:15,maxZoom:18,maxNativeZoom:15,bounds:L.latLngBounds(C.tiles.core)}).addTo(map);
@@ -512,7 +512,7 @@
   }
   map.on('click',e=>{if(Date.now()<ignoreMapClickUntil)return;if(S.picking)setLocation(S.picking,e.latlng.lat,e.latlng.lng);});
   function canFollow(){return !S.locked&&!S.picking&&!mapMoving&&!S.dests.some(d=>d.dragging);}
-  const hover=window.ShijuMapReading.follower(point=>{if(canFollow()){const ll=map.containerPointToLatLng(point);probeAt(ll.lat,ll.lng);}},C.reading.updateInterval);
+  const hover=window.TimeRadiationMapReading.follower(point=>{if(canFollow()){const ll=map.containerPointToLatLng(point);probeAt(ll.lat,ll.lng);}},C.reading.updateInterval);
   function releaseProbe(follow){
     hover.cancel();S.probe=null;S.locked=false;$('#probe')?.remove();
     S.selectedAux=null;resetSelectedLine();refreshAuxPoints();drawLabels();
@@ -535,10 +535,10 @@
     const tier=C.metro.tiers.find(t=>map.getZoom()<=t.maxZoom)||C.metro.tiers.at(-1);
     return {color,weight:Math.min(3.5,tier.weight+(selected?C.metro.selectedWeightBonus:0)),opacity:selected?C.metro.selectedOpacity:tier.opacity,fill:false,dashArray:null,lineCap:'round',lineJoin:'round'};
   }
-  function resetSelectedLine(){if(S.selectedLine){const l=S.selectedLine;l.setStyle(auxLineStyle(l.feature,l.shijuType));S.selectedLine=null;}}
+  function resetSelectedLine(){if(S.selectedLine){const l=S.selectedLine;l.setStyle(auxLineStyle(l.feature,l.timeRadiationType));S.selectedLine=null;}}
   function refreshLineStyles(){for(const type of ['metro','bus'])S.layers[type]?.eachLayer(l=>l.setStyle(auxLineStyle(l.feature,type,l===S.selectedLine)));}
   function attachLine(f,l,type){
-    l.feature=f;l.shijuType=type;l.on('add',()=>{const el=l.getElement();if(el){el.dataset.lineKind=type;el.dataset.lineRef=f.properties.ref||'';el.setAttribute('aria-label',f.properties.name||'线路');if(type==='metro'){el.dataset.subpixel='true';el.style.shapeRendering='geometricPrecision';}}});l.bindTooltip(esc(f.properties.name||'线路'),{sticky:true});
+    l.feature=f;l.timeRadiationType=type;l.on('add',()=>{const el=l.getElement();if(el){el.dataset.lineKind=type;el.dataset.lineRef=f.properties.ref||'';el.setAttribute('aria-label',f.properties.name||'线路');if(type==='metro'){el.dataset.subpixel='true';el.style.shapeRendering='geometricPrecision';}}});l.bindTooltip(esc(f.properties.name||'线路'),{sticky:true});
     l.on('click',e=>{L.DomEvent.stopPropagation(e);resetSelectedLine();S.selectedLine=l;l.setStyle(auxLineStyle(f,type,true));probeAt(e.latlng.lat,e.latlng.lng,true,f.properties.name);});
   }
   function buildLines(fc,type){
@@ -599,13 +599,13 @@
     for(const el of all('[data-layer]'))if(facilityKeys.includes(el.dataset.layer)){el.checked=S.facilityChoices.has(el.dataset.layer);el.disabled=!S.facilitiesVisible;}
     $('#map').dataset.facilitiesVisible=S.facilitiesVisible;
   }
-  function auxiliarySelected(){return S.selectedLine&&facilityKeys.includes(S.selectedLine.shijuType)||S.selectedAux&&(S.selectedAux.refs||S.selectedAux.group||S.coms.includes(S.selectedAux));}
+  function auxiliarySelected(){return S.selectedLine&&facilityKeys.includes(S.selectedLine.timeRadiationType)||S.selectedAux&&(S.selectedAux.refs||S.selectedAux.group||S.coms.includes(S.selectedAux));}
   async function toggleAux(key,on,remember=true,render=true){
     const facility=facilityKeys.includes(key);
     if(facility&&remember){if(on)S.facilityChoices.add(key);else S.facilityChoices.delete(key);persistPrefs();}
     const effective=on&&(!facility||S.facilitiesVisible);
     if(effective)S.enabled.add(key);else S.enabled.delete(key);
-    if(!effective&&key==='metro'&&(S.selectedAux?.refs||S.selectedLine?.shijuType==='metro'))releaseProbe(false);
+    if(!effective&&key==='metro'&&(S.selectedAux?.refs||S.selectedLine?.timeRadiationType==='metro'))releaseProbe(false);
     try{
       if(key==='bus'&&effective&&!S.layers.bus){S.loadingLayers.bus ||= json('data/bus.geojson').then(fc=>S.layers.bus=buildLines(fc,'bus')).finally(()=>{delete S.loadingLayers.bus;});await S.loadingLayers.bus;}
       if(key==='districts'&&!S.layers.districts)S.layers.districts=L.geoJSON(S.districts,{renderer:renderers.aux,interactive:false,style:{color:C.aux.color,weight:.8,opacity:.5,fill:false,dashArray:null}});
@@ -676,7 +676,7 @@
     await Promise.all(['rent','price','yield'].map(async k=>{const res=await fetch('data/heat_'+k+'.bin');if(!res.ok)throw Error('数值数据加载失败');S.bins[k]=new Uint16Array(await new Response(res.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());}));
     searchIndex=[...S.stations.map(p=>({...p,name:/站$/.test(p.name)?p.name:p.name+'站',type:'地铁站',pr:0})),...S.places.map(p=>({...p,type:'地名',pr:1})),...S.pois.filter(p=>p.name).map(p=>({...p,type:p.cat,pr:2})),...S.coms.map(p=>({...p,type:'小区 · '+p.district,pr:3}))];
     $('#about-body').innerHTML='<h3>数据范围</h3><p>'+esc(S.meta.sources)+'</p><p>底图、路网、公交、地铁与设施来自项目现有 OpenStreetMap 天津数据包。保留原始底图及离线瓦片，不加载外部地图服务。</p><h3>通勤估算</h3><p>通勤计算在浏览器内完成。首次选择出行方式时会下载相应路网，目的地保存在当前浏览器。按 250 米墨卡托网格计算，平滑后每 5 分钟生成一条等时线。目的地附近允许短距离直接步行接驳，围墙和河流可能导致实际绕行。点查读取分钟网格，线附近可能与平滑轮廓有少量差异。没有实时路况与真实时刻表，公交完整性取决于 OSM 记录。</p><ul>'+S.modes.map(m=>'<li><b>'+esc(m.name)+'</b>：'+esc(m.desc)+'</li>').join('')+'</ul><h3>区域价格</h3><p>整租月租按面积折算，单位为元/㎡·月。每个小区挂牌中位数经原有自适应核插值，150 米墨卡托网格（天津实地约 116 米）；离现有小区样本超过 1.5 公里留空。租金回报率 = 单位月租 × 12 ÷ 单价 × 100%。目前只有一期价格数据。</p><p>房价和租金采用固定的全市与中心城区平衡分位映射，将集中区间拉开色差：全市有效栅格与中心城区有效栅格各占 50% 权重。中心城区显示参考框为北纬 39.02–39.23、东经 117.08–117.34，不代表行政边界。按有效栅格面积统计，不是房源数量分位；缩放和平移不会改变同一价格的颜色。色距不代表等额价差，图例与地图使用同一映射；租金回报率沿用原固定映射。米白至橙棕色只表示数值大小，不表示推荐程度。热力有效像素原有遮罩保持不变，整体可见程度只由图层 opacity 控制。</p><h3>使用说明</h3><p>点击 A/B/C 显示或隐藏通勤范围。成员尚未设置位置时，点击字母即可在地图选点。点击地点文字可重新选点。</p><p>共同可达按已设置目的地的成员计算，空白成员卡片不参与；已设置目的地的成员即使隐藏图层仍参与。各成员均须在各自上限内；两人时间差为绝对差值，三人为最大值减最小值。缺失、不可达或 120 分钟截断结果不比较。价格为挂牌口径，不是成交价。</p><h3>等时线颜色</h3><p>开启热力时，A / B / C 分别为白色 #FFFFFF、浅灰 #D1D1D1、浅灰 #AAAAAA；按 CIELAB 感知明度约 100 / 83.8 / 69.6 排列。约 14–16 个明度单位是本图的设计间隔，不是对所有屏幕和观察者都有效的辨色阈值。保留线上 A/B/C 标注辅助识别。关闭热力后恢复原成员色。</p><h3>显示与数据限制</h3><p>标签只避让可控制的叠加文字，无法读取底图瓦片中的全部地名。地图有 9 种出行模式；公服类别不推断“大型”或“三甲”等等级。</p><details><summary>调试信息</summary><p>Leaflet '+esc(L.version)+'；热力 '+S.meta.nx+' × '+S.meta.ny+'；小区 '+S.coms.length+' 个。热力版本 '+C.version+'。</p></details>';
-    const saved=load('shiju_tianjin_v27_destinations');const valid=Array.isArray(saved)?saved.filter(o=>o&&typeof o==='object'&&!Array.isArray(o)&&((o.lat==null&&o.lng==null)||(Number.isFinite(o.lat)&&Number.isFinite(o.lng)&&o.lat>=38.1&&o.lat<=40.7&&o.lng>=116.1&&o.lng<=118.7))).slice(0,3):[];
+    const saved=load('time_radiation_tianjin_v27_destinations');const valid=Array.isArray(saved)?saved.filter(o=>o&&typeof o==='object'&&!Array.isArray(o)&&((o.lat==null&&o.lng==null)||(Number.isFinite(o.lat)&&Number.isFinite(o.lng)&&o.lat>=38.1&&o.lat<=40.7&&o.lng>=116.1&&o.lng<=118.7))).slice(0,3):[];
     if(valid.length){
       // Older saved lists may have gaps or predate the slot field.
       const savedSlot=(member,index)=>Number.isInteger(member.slot)&&member.slot>=0&&member.slot<3?member.slot:index;

@@ -1,4 +1,4 @@
-(function(root,factory){const api=factory();if(typeof module==='object'&&module.exports)module.exports=api;else root.ShijuTransitRenderer=api;})(typeof window!=='undefined'?window:this,function(){
+(function(root,factory){const api=factory();if(typeof module==='object'&&module.exports)module.exports=api;else root.TimeRadiationTransitRenderer=api;})(typeof window!=='undefined'?window:this,function(){
   'use strict';
   const num=v=>String(Math.round(v*1000)/1000);
   function tangent(before,p,after){

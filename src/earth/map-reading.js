@@ -1,4 +1,4 @@
-(function(root,factory){const api=factory();if(typeof module==='object'&&module.exports)module.exports=api;else root.ShijuMapReading=api;})(typeof window!=='undefined'?window:this,function(){
+(function(root,factory){const api=factory();if(typeof module==='object'&&module.exports)module.exports=api;else root.TimeRadiationMapReading=api;})(typeof window!=='undefined'?window:this,function(){
   'use strict';
   // Leading + trailing updates: movement never postpones an existing deadline.
   function follower(fn,interval=70,clock={now:()=>performance.now(),set:(fn,delay)=>setTimeout(fn,delay),clear:id=>clearTimeout(id)}){

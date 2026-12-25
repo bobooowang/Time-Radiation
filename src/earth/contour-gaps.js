@@ -1,5 +1,5 @@
 /* Screen-space presentation geometry. API/source coordinates are never mutated. */
-(function(root,factory){const api=factory();if(typeof module==='object'&&module.exports)module.exports=api;else root.ShijuContourGaps=api;})(typeof window!=='undefined'?window:this,function(){
+(function(root,factory){const api=factory();if(typeof module==='object'&&module.exports)module.exports=api;else root.TimeRadiationContourGaps=api;})(typeof window!=='undefined'?window:this,function(){
   'use strict';
   function path(points){const lengths=[0];for(let i=1;i<points.length;i++)lengths.push(lengths[i-1]+Math.hypot(points[i].x-points[i-1].x,points[i].y-points[i-1].y));return {points,lengths,total:lengths[lengths.length-1]||0};}
   function at(p,s){s=Math.max(0,Math.min(p.total,s));let lo=1,hi=p.lengths.length-1;while(lo<hi){const m=(lo+hi)>>1;if(p.lengths[m]<s)lo=m+1;else hi=m;}const i=Math.max(1,lo),a=p.points[i-1],b=p.points[i]||a,den=(p.lengths[i]||0)-p.lengths[i-1],f=den?(s-p.lengths[i-1])/den:0;return {x:a.x+(b.x-a.x)*f,y:a.y+(b.y-a.y)*f,index:i,f};}

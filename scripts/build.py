@@ -5,9 +5,13 @@ import json
 import shutil
 import zipfile
 
-root = Path(__file__).resolve().parent
-site = Path('_site').resolve()
-manifest = json.loads((root / 'manifest.json').read_text(encoding='utf-8'))
+root = Path(__file__).resolve().parents[1]
+site = root / '_site'
+assets = root / 'assets'
+checksums = json.loads((assets / 'checksums.json').read_text(encoding='utf-8'))
+
+shutil.copytree(root / 'src', site, dirs_exist_ok=True)
+shutil.copytree(root / 'data', site / 'data', dirs_exist_ok=True)
 
 def destination(name):
     path = (site / name).resolve()
@@ -16,13 +20,8 @@ def destination(name):
     path.parent.mkdir(parents=True, exist_ok=True)
     return path
 
-for name, path in manifest['files'].items():
-    if Path(name).name != name:
-        raise ValueError(name)
-    shutil.copyfile(root / name, destination(path))
-
-for name, expected in manifest['assets'].items():
-    archive = root / name
+for name, expected in checksums.items():
+    archive = assets / name
     if hashlib.sha256(archive.read_bytes()).hexdigest() != expected:
         raise ValueError(f'Damaged archive: {name}')
     with zipfile.ZipFile(archive) as data:
